@@ -1,0 +1,5 @@
+# Giocatori/giocatrici da ESCLUDERE dalla simulazione (infortuni, rinunce, ritiri).
+# Una riga per atleta, solo nome e cognome come scritto nelle classifiche (gli accenti non contano).
+# Per riattivare un atleta basta cancellare la riga o metterci davanti "# ".
+# Esempio:
+# Rafael Nadal

@@ -1,0 +1,17 @@
+# Risultati dei Giochi continentali che assegnano i posti (1 per genere).
+# Formato:  Evento ; M oppure F ; ruolo ; Nome Cognome
+# ruoli: vincitore, finalista, semifinalista
+# Se il vincitore non e' utilizzabile (oltre il 500o posto, nazione piena ...) si scorre a finalista e semifinalisti.
+# Eventi riconosciuti: 2026 Asian Games, 2027 Pan American Games, 2027 African Games, 2027 Pacific Games
+# I giochi non ancora disputati restano "in attesa del torneo" nella simulazione.
+# Dati inseriti da me: DA VERIFICARE.
+
+2026 Asian Games ; M ; vincitore ; Coleman Wong
+2026 Asian Games ; M ; finalista ; Wu Yibing
+2026 Asian Games ; M ; semifinalista ; Khumoyun Sultanov
+2026 Asian Games ; M ; semifinalista ; Hayato Matsuoka
+
+2026 Asian Games ; F ; vincitore ; Wang Xiyu
+2026 Asian Games ; F ; finalista ; Zhang Shuai
+2026 Asian Games ; F ; semifinalista ; Alexandra Eala
+2026 Asian Games ; F ; semifinalista ; Yulia Putintseva

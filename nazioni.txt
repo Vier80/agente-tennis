@@ -1,0 +1,6 @@
+# Correzione della nazione di un atleta (solo se serve).
+# Formato:  Nome Cognome ; CODICE
+# Utile ad esempio per gli atleti neutrali russi/bielorussi (che alle Olimpiadi gareggiano come AIN)
+# o per chi cambia federazione. Se il file non contiene righe, si usa la nazione delle classifiche.
+# Esempio:
+# Daniil Medvedev ; AIN

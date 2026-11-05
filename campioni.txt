@@ -1,0 +1,34 @@
+# Campioni olimpici di singolare / vincitori di titoli del Grande Slam in singolare.
+# Formato:  Nome Cognome ; numero totale di titoli (Slam + ori olimpici)
+# Il regolamento assegna 2 posti ai due con piu' titoli (parita': ranking migliore),
+# purche' siano nei primi 500 del ranking di singolare e la loro nazione non sia gia' piena.
+# Chi non e' in classifica o e' oltre il 500o posto viene ignorato automaticamente.
+#
+# ATTENZIONE: i numeri qui sotto sono compilati da me a memoria e DEVONO essere verificati da te.
+# Il programma ti avvisa nel log se un nome non e' trovato in classifica.
+
+# Uomini
+Novak Djokovic ; 25
+Carlos Alcaraz ; 7
+Jannik Sinner ; 4
+Stan Wawrinka ; 3
+Daniil Medvedev ; 1
+Alexander Zverev ; 1
+Dominic Thiem ; 1
+Marin Cilic ; 1
+
+# Donne
+Iga Swiatek ; 6
+Naomi Osaka ; 4
+Aryna Sabalenka ; 4
+Coco Gauff ; 2
+Elena Rybakina ; 2
+Barbora Krejcikova ; 2
+Belinda Bencic ; 1
+Emma Raducanu ; 1
+Madison Keys ; 1
+Marketa Vondrousova ; 1
+Jelena Ostapenko ; 1
+Sloane Stephens ; 1
+Bianca Andreescu ; 1
+Sofia Kenin ; 1

@@ -1,0 +1,36 @@
+name: Simulazione LA28 Tennis
+
+# Parte SOLO a tuo comando (Actions -> Simulazione LA28 Tennis -> Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      solo_prova:
+        description: "Solo prova: legge e mostra la simulazione nel log senza scrivere su Notion"
+        type: boolean
+        default: true
+      modalita:
+        description: "archivio = le simulazioni vecchie restano in Notion; sostituzione = vengono archiviate"
+        type: choice
+        options:
+          - archivio
+          - sostituzione
+        default: archivio
+
+jobs:
+  tennis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installa il necessario
+        run: pip install -r requirements.txt
+      - name: Calcola la simulazione
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          DRY_RUN: ${{ inputs.solo_prova }}
+          MODALITA: ${{ inputs.modalita }}
+        run: python -u scrape_tennis.py
