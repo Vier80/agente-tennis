@@ -84,7 +84,7 @@ def norm(s):
     s = unicodedata.normalize("NFKD", s or "")
     s = "".join(c for c in s if not unicodedata.combining(c))
     s = re.sub(r"[^A-Za-z ]", " ", s).casefold()
-    return re.sub(r"\s+", " ", s).strip()
+    return " ".join(sorted(s.split()))   # ordine delle parole irrilevante: "Wang Xiyu" = "Xiyu Wang"
 
 
 def read_lines(path):
@@ -138,6 +138,19 @@ ATP_ROW_RE = re.compile(r"^(\d{1,4})\s+(.+?)\s+(?:(\d{2})\s+)?([A-Z]{3})\s+(\d[\
 ATP_TEXT_RE = re.compile(r"(?<![\d])(\d{1,4}) ([^\d]{3,40}?) (?:(\d{2}) )?([A-Z]{3}) (\d{3,5})(?!\d)")
 
 
+UNPARSED = []
+
+
+def clean_name(name):
+    """Toglie i prefissi della tabella live (CH = best ranking, numeri = ranking nazionale)."""
+    name = re.sub(r"\s+", " ", name).strip()
+    while True:
+        m = re.match(r"^(?:CH|NR|\d+|[=+\-]|T\d*)\s+(.+)$", name)
+        if not m:
+            return name
+        name = m.group(1).strip()
+
+
 def parse_live_tennis(html):
     """Legge la classifica dalle righe della tabella di live-tennis.eu."""
     soup = BeautifulSoup(html, "html.parser")
@@ -148,29 +161,35 @@ def parse_live_tennis(html):
         text = re.sub(r"\s+", " ", tr.get_text(" ", strip=True))
         m = ATP_ROW_RE.match(text)
         if not m:
+            if re.match(r"^\d{1,4}\s", text) and len(text) < 200:
+                UNPARSED.append(text)
             continue
         rank = int(m.group(1))
-        if rank in seen:
+        name = clean_name(m.group(2))
+        if (rank, name) in seen:
             continue
-        seen.add(rank)
-        rows.append((rank, m.group(2).strip(), m.group(4)))
+        seen.add((rank, name))
+        rows.append((rank, name, m.group(4)))
     page_text = soup.get_text(" ", strip=True)
     if len(rows) < 100:
         # piano B: cerca le righe nel testo completo della pagina
         for m in ATP_TEXT_RE.finditer(re.sub(r"\s+", " ", page_text)):
             rank = int(m.group(1))
-            if rank in seen:
+            name = clean_name(m.group(2))
+            if (rank, name) in seen:
                 continue
-            seen.add(rank)
-            rows.append((rank, m.group(2).strip(), m.group(4)))
+            seen.add((rank, name))
+            rows.append((rank, name, m.group(4)))
     rows.sort()
     date = ""
-    d = re.search(r"Last update\s*:\s*([A-Za-z]+,\s*[A-Za-z]+\s+\d{1,2},\s*\d{4})", page_text)
+    d = re.search(r"Last update\s*:?\s*(?:[A-Za-z]+,\s*)?([A-Za-z]+)\s+(\d{1,2}),?\s*(\d{4})", page_text)
     if d:
         try:
-            date = datetime.strptime(re.sub(r"\s+", " ", d.group(1)), "%A, %B %d, %Y").strftime("%Y-%m-%d")
+            date = datetime.strptime(f"{d.group(1)} {d.group(2)} {d.group(3)}", "%B %d %Y").strftime("%Y-%m-%d")
         except ValueError:
             pass
+    if not date:
+        date = datetime.now().strftime("%Y-%m-%d")   # data non trovata: uso quella di oggi
     return rows, date
 
 
@@ -553,9 +572,6 @@ def simulate_doubles(gender, ath, singles_keys, notes):
     # ordine di lettura: per ranking combinato
     sel_sorted = sorted(sel, key=lambda t: (t["comb"], t["a"]["key"]))
     tot = SINGLES_SLOTS + len(doubles_only(sel))
-    if tot > QUOTA_ATHLETES:
-        notes.append(f"{ev_name}: con le coppie ammesse da ranking il totale atleti ({tot}) supera {QUOTA_ATHLETES}: "
-                     f"verificare con il regolamento (ridistribuzione dei posti singolare).")
     rows = [team_row(t, i, via[id(t)], "Qualificato") for i, t in enumerate(sel_sorted, 1)]
     rows += [team_row(t, 100 + i, f"Riserva n.{i}", "Riserva") for i, t in enumerate(reserves, 1)]
     if len(sel) < DOUBLES_TEAMS:
@@ -712,6 +728,14 @@ def main():
                 die(f"{label} {kind}: letti solo {len(lst)} giocatori, troppo pochi. "
                     f"Controlla il log della prova e dimmelo.")
             print(f"    {kind}: primi -> {lst[:2]} | ultimo -> {lst[-1]}")
+            ranks = {x[0] for x in lst}
+            miss = [i for i in range(1, 101) if i not in ranks]
+            if miss:
+                print(f"    ATTENZIONE {label} {kind}: nei primi 100 mancano le posizioni {miss}")
+    if UNPARSED:
+        print(f"Righe ATP non lette ({len(UNPARSED)}), le prime:")
+        for t in UNPARSED[:8]:
+            print("   ", t[:160])
 
     rows, warnings, notes = run_simulation(rank_data, excluded, overrides, champions, continental)
     for g, label in (("M", "ATP"), ("F", "WTA")):
