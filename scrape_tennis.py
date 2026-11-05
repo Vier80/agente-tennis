@@ -125,7 +125,7 @@ def fetch_wta(req, kind):
             p = it.get("player") or {}
             rank = it.get("ranking")
             if rank and p.get("fullName"):
-                out.append((int(rank), p["fullName"].strip(), (p.get("countryCode") or "").strip()))
+                out.append((int(rank), re.sub(r"\s+", " ", p["fullName"]).strip(), (p.get("countryCode") or "").strip()))
             date = date or (it.get("rankedAt") or "")[:10]
         if len(data) < 100 or len(out) >= 520:
             break
