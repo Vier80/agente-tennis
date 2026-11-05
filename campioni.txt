@@ -11,10 +11,8 @@
 Novak Djokovic ; 25
 Carlos Alcaraz ; 7
 Jannik Sinner ; 4
-Stan Wawrinka ; 3
 Daniil Medvedev ; 1
-Alexander Zverev ; 1
-Dominic Thiem ; 1
+Alexander Zverev ; 2
 Marin Cilic ; 1
 
 # Donne
